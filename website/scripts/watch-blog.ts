@@ -46,11 +46,13 @@ let syncTimeout: NodeJS.Timeout | null = null;
 watch(blogPath, { recursive: true }, (eventType, filename) => {
   if (!filename) return;
   
-  // Ignore hidden files and system files
-  if (filename.includes('.DS_Store') || 
-      filename.includes('node_modules') || 
-      filename.includes('.git') ||
-      filename.includes('.obsidian')) {
+  // Ignore anything under a dot-folder or dot-file (.git, .obsidian,
+  // .playwright-mcp, .trash, .DS_Store...), plus node_modules. sync-blog skips
+  // dot-folders anyway, so a change there can never alter the site. Matching a
+  // short list of names instead let a tool logging into its own dot-folder
+  // in the vault trigger a sync every few seconds.
+  const segments = filename.split(/[\\/]/);
+  if (segments.some((s) => s.startsWith('.') || s === 'node_modules')) {
     return;
   }
 
