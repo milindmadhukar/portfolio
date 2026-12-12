@@ -4,6 +4,7 @@ import { personalInfo } from '../../lib/constants';
 import { getImage } from 'astro:assets';
 import type { ImageMetadata } from 'astro';
 import { parseCustomDate } from '../../lib/date';
+import { isScheduled } from '../../lib/blog';
 
 export async function GET(context: APIContext) {
   // Get all blog posts
@@ -50,6 +51,11 @@ export async function GET(context: APIContext) {
 
     // Exclude drafts only in production (allow in development)
     if (!isDev && post.frontmatter?.draft === true) {
+      return false;
+    }
+
+    // Exclude scheduled posts until their date passes (see isScheduled)
+    if (!isDev && post.frontmatter?.date && isScheduled(parseCustomDate(post.frontmatter.date))) {
       return false;
     }
 

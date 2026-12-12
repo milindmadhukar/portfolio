@@ -1,5 +1,6 @@
 ---
 import { formatDateCompact, formatWordCount } from "../lib/date";
+import { isScheduled } from "../lib/blog";
 import { getImage } from "astro:assets";
 
 interface Props {
@@ -96,6 +97,9 @@ const decorationClassMap: Record<string, string> = {
 const decorationClass = decorationClassMap[colorClass] || "decoration-ctp-teal";
 
 const isDraft = draft;
+// Production never lists a scheduled post, so this badge only shows in dev.
+const scheduled = !draft && isScheduled(date);
+const goesLive = `goes live ${date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" })} IST`;
 const permissions = getPermissions(index);
 const formattedDate = formatDateCompact(date);
 const wordCountFormatted = formatWordCount(wordCount);
@@ -188,6 +192,16 @@ if (coverDark) {
             </span>
           )
         }
+        {
+          scheduled && (
+            <span
+              class="px-2 py-0.5 text-[0.7em] bg-ctp-sky/20 text-ctp-sky border border-ctp-sky/50 rounded flex-shrink-0"
+              title={goesLive}
+            >
+              scheduled
+            </span>
+          )
+        }
       </div>
     </div>
 
@@ -216,6 +230,16 @@ if (coverDark) {
         draft && (
           <span class="px-1.5 py-0.5 text-[0.7em] bg-ctp-yellow/20 text-ctp-yellow border border-ctp-yellow/50 rounded flex-shrink-0">
             draft
+          </span>
+        )
+      }
+      {
+        scheduled && (
+          <span
+            class="px-1.5 py-0.5 text-[0.7em] bg-ctp-sky/20 text-ctp-sky border border-ctp-sky/50 rounded flex-shrink-0"
+            title={goesLive}
+          >
+            scheduled
           </span>
         )
       }

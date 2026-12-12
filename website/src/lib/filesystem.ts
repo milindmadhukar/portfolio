@@ -43,9 +43,11 @@ export const ROOT = ".";
  * but this tree is served over the wire: the compose file notes the image
  * deliberately carries unpublished drafts, so filtering here is what stops a
  * body from leaving the container. Filtering in one place also keeps `ls blog/`
- * and `cat blog/<slug>.md` agreeing with each other.
+ * and `cat blog/<slug>.md` agreeing with each other. Scheduled posts (dated in
+ * the future) are held back the same way until their date passes.
  */
-export const publishedPosts = () => getBlogPosts().filter((p) => !p.draft);
+export const publishedPosts = () =>
+    getBlogPosts().filter((p) => !p.draft && !p.scheduled);
 
 /** Every markdown path is fetched on demand from /api/fs rather than shipped
  *  in the command payload. */

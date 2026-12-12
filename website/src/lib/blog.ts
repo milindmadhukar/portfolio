@@ -14,12 +14,28 @@ export interface BlogPost {
     coverDark: any;
     isExcalidrawCover: boolean;
     draft: boolean;
+    /** Dated in the future. See `isScheduled`. */
+    scheduled: boolean;
     wordCount: number;
     /** The post body, frontmatter stripped. Astro's own prop of the same name
      *  is a function; this is already called. */
     rawContent: string;
     frontmatter?: any;
 }
+
+/**
+ * A post whose `date` has not arrived yet. Like a draft, it is reachable at its
+ * URL but left out of every listing (the blog index, RSS, sitemap, llms.txt,
+ * the terminal and SSH surfaces) in production; dev lists it with a badge.
+ *
+ * It is compared against the clock on every call, and every page that lists
+ * posts renders per request (`output: 'server'`), so a scheduled post appears
+ * on its own once its date passes: no rebuild, no redeploy. `parseCustomDate`
+ * reads the frontmatter as IST, and the comparison is between instants, so the
+ * server's timezone does not matter.
+ */
+export const isScheduled = (date: Date, now: Date = new Date()) =>
+    date.getTime() > now.getTime();
 
 export function getBlogPosts() {
     const allPosts = import.meta.glob('../pages/blog/**/index.md', { eager: true });
@@ -46,6 +62,10 @@ export function getBlogPosts() {
         }
 
         if (!isDevelopment && post.frontmatter?.draft === true) {
+            return false;
+        }
+
+        if (!isDevelopment && post.frontmatter?.date && isScheduled(parseCustomDate(post.frontmatter.date))) {
             return false;
         }
 
@@ -93,18 +113,21 @@ export function getBlogPosts() {
             }
         }
 
+        const date = frontmatter.date ? parseCustomDate(frontmatter.date) : new Date();
+
         return {
             url: post.url,
             slug,
             title: frontmatter.title || 'Untitled',
             description: frontmatter.description || '',
-            date: frontmatter.date ? parseCustomDate(frontmatter.date) : new Date(),
+            date,
             tags: (frontmatter.tags || []) as string[],
             cover: bannerImage,
             coverLight: bannerLightImage,
             coverDark: bannerDarkImage,
             isExcalidrawCover: isExcalidrawBanner,
             draft: frontmatter.draft || false,
+            scheduled: isScheduled(date),
             wordCount,
             // Kept, not just measured: `cat blog/<slug>.md` over SSH renders
             // this body through glamour. Astro's rawContent() excludes the
