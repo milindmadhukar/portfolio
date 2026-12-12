@@ -93,5 +93,18 @@ export function remarkObsidianLinks() {
         }
       }
     });
+
+    // Two or more images on one line (`![[a.png]] ![[b.png]]`) become a row:
+    // the paragraph gets an `image-row` class that BlogPost.astro lays out as
+    // a grid. Obsidian already shows same-line embeds side by side, so the
+    // note and the page agree.
+    visit(tree, 'paragraph', (node) => {
+      const parts = node.children.filter(
+        (c) => !(c.type === 'text' && !c.value.trim())
+      );
+      if (parts.length >= 2 && parts.every((c) => c.type === 'image')) {
+        node.data = { ...node.data, hProperties: { className: ['image-row'] } };
+      }
+    });
   };
 }

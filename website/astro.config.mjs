@@ -7,6 +7,7 @@ import react from '@astrojs/react';
 
 import { remarkObsidianLinks } from './src/plugins/remark-obsidian-links.js';
 import { remarkObsidianExcalidraw } from './src/plugins/remark-obsidian-excalidraw.js';
+import { rehypeLinksNewTab } from './src/plugins/rehype-links-new-tab.js';
 
 // https://astro.build/config
 export default defineConfig({
@@ -34,6 +35,7 @@ export default defineConfig({
 
   markdown: {
     remarkPlugins: [remarkObsidianExcalidraw, remarkObsidianLinks],
+    rehypePlugins: [rehypeLinksNewTab],
     shikiConfig: {
       themes: {
         light: 'catppuccin-latte',
