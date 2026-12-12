@@ -1,4 +1,23 @@
 import { visit } from 'unist-util-visit';
+import path from 'node:path';
+import sharp from 'sharp';
+
+// Does this image have any see-through pixels? Cutouts (renders on a
+// transparent background) must not get the drop shadow and rounded corners
+// photos get, or the shadow draws a box around empty space.
+const opaqueCache = new Map();
+async function hasTransparency(file) {
+  if (!opaqueCache.has(file)) {
+    opaqueCache.set(
+      file,
+      sharp(file)
+        .stats()
+        .then((s) => !s.isOpaque)
+        .catch(() => false)
+    );
+  }
+  return opaqueCache.get(file);
+}
 
 /**
  * Remark plugin to convert Obsidian-style wikilinks to standard markdown syntax
@@ -8,7 +27,7 @@ import { visit } from 'unist-util-visit';
  * - [[page-name]] to markdown links
  */
 export function remarkObsidianLinks() {
-  return (tree) => {
+  return async (tree, file) => {
     visit(tree, 'text', (node, index, parent) => {
       if (!node.value || typeof node.value !== 'string') return;
       
@@ -106,5 +125,21 @@ export function remarkObsidianLinks() {
         node.data = { ...node.data, hProperties: { className: ['image-row'] } };
       }
     });
+
+    const mdDir = file?.path ? path.dirname(file.path) : null;
+    if (mdDir) {
+      const checks = [];
+      visit(tree, 'image', (node) => {
+        const props = node.data?.hProperties;
+        if (!props || props.class !== 'blog-image') return;
+        if (!/\.(png|webp|avif|gif)$/i.test(node.url)) return;
+        checks.push(
+          hasTransparency(path.resolve(mdDir, node.url)).then((cut) => {
+            if (cut) props.class = 'blog-image cutout';
+          })
+        );
+      });
+      await Promise.all(checks);
+    }
   };
 }
