@@ -15,7 +15,7 @@ import {
   processExcalidrawImage,
   extractBannerFilename,
 } from "../lib/excalidraw";
-import { getBlogPosts } from "../lib/blog";
+import { getBlogPosts, isScheduled } from "../lib/blog";
 import SocialIcons from "../components/SocialIcons.astro";
 
 const { frontmatter, headings, rawContent } = Astro.props;
@@ -23,6 +23,13 @@ const { title, description, date, tags, banner } = frontmatter;
 
 // Format the date (only date part, no time)
 const formattedDate = date ? formatDateLong(parseCustomDate(date)) : "";
+
+// Production keeps a future-dated post out of every listing but still serves
+// it at its URL, so the only way to reach it early is a link shared by hand.
+// Pages render per request, so the notice disappears on its own once the date
+// passes.
+const isUpcoming =
+  !frontmatter.draft && !!date && isScheduled(parseCustomDate(date));
 
 // Calculate word count and reading time
 const content = rawContent ? rawContent() : "";
@@ -237,7 +244,7 @@ const prevPost =
            flex-shrink-0; the old calc() cap just left width on the table. -->
       <div class="flex-1 w-full min-w-0">
         <!-- Terminal-style breadcrumb navigation -->
-        <div class="mb-8 sm:mb-12">
+        <div class="mb-6 sm:mb-8">
           <p class="text-sm font-mono text-[var(--text-tertiary)] mb-4">
             <span class="text-terminal-green">milind@blog</span>:<span
               class="text-terminal-blue">~/posts</span
@@ -265,6 +272,19 @@ const prevPost =
             </div>
             <span class="font-medium">Back to Blog</span>
           </a>
+          {
+            isUpcoming && (
+              <div class="mt-5 flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-ctp-sky/40 bg-ctp-sky/10 px-4 py-2.5 text-sm text-[var(--text-secondary)]">
+                <span class="rounded border border-ctp-sky/50 bg-ctp-sky/20 px-2 py-0.5 text-xs font-medium text-ctp-sky">
+                  upcoming
+                </span>
+                <span>
+                  you're seeing this early because you're special. everyone
+                  else gets it on {formattedDate.toLowerCase()}.
+                </span>
+              </div>
+            )
+          }
         </div>
 
         <!-- Mobile TOC - Collapsible inline section -->
