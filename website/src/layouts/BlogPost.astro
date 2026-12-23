@@ -244,7 +244,12 @@ const prevPost =
            flex-shrink-0; the old calc() cap just left width on the table. -->
       <div class="flex-1 w-full min-w-0">
         <!-- Terminal-style breadcrumb navigation -->
-        <div class="mb-6 sm:mb-8">
+        <!--
+          With the notice, the gap below it is trimmed on desktop so it matches
+          the gap above: the title's line-height already adds ~15px over its
+          letters. Below lg the mobile TOC box comes next, which has none.
+        -->
+        <div class={isUpcoming ? "mb-6 lg:mb-2" : "mb-6 sm:mb-8"}>
           <p class="text-sm font-mono text-[var(--text-tertiary)] mb-4">
             <span class="text-terminal-green">milind@blog</span>:<span
               class="text-terminal-blue">~/posts</span
@@ -274,15 +279,12 @@ const prevPost =
           </a>
           {
             isUpcoming && (
-              <div class="mt-5 flex w-fit max-w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-ctp-sky/40 bg-ctp-sky/10 px-4 py-2.5 text-sm text-[var(--text-secondary)]">
-                <span class="rounded border border-ctp-sky/50 bg-ctp-sky/20 px-2 py-0.5 text-xs font-medium text-ctp-sky">
-                  upcoming
-                </span>
-                <span>
-                  you're seeing this early because you're special. everyone
-                  else gets it on {formattedDate.toLowerCase()}.
-                </span>
-              </div>
+              <p class="mt-4 mb-0 rounded-r-lg border-l-2 border-cyber-purple bg-cyber-purple/10 px-4 py-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+                <span class="font-bold text-cyber-purple">upcoming</span>
+                <span class="text-[var(--text-tertiary)]"> · </span>
+                you're seeing this early because you're special. everyone else
+                gets it on {formattedDate.toLowerCase()}.
+              </p>
             )
           }
         </div>
@@ -498,7 +500,7 @@ const prevPost =
             [&_code]:bg-[var(--bg-elevated)] [&_code]:px-2 [&_code]:py-1 [&_code]:rounded-md [&_code]:text-[0.9em] [&_code]:font-mono
             [&_pre]:bg-[var(--bg-elevated)] [&_pre]:p-6 [&_pre]:rounded-2xl [&_pre]:overflow-x-auto [&_pre]:my-8 [&_pre]:border [&_pre]:border-[var(--border-color)]
             [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_pre_code]:border-none [&_pre_code]:shadow-none
-            [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--color-cyber-purple)] [&_blockquote]:pl-6 [&_blockquote]:py-2 [&_blockquote]:italic [&_blockquote]:text-[var(--text-secondary)] [&_blockquote]:my-8 [&_blockquote]:bg-[var(--bg-elevated)] [&_blockquote]:rounded-r-lg
+            [&_blockquote]:border-l-4 [&_blockquote]:border-[var(--color-cyber-purple)] [&_blockquote]:pl-6 [&_blockquote]:py-4 [&_blockquote>:last-child]:mb-0 [&_blockquote]:italic [&_blockquote]:text-[var(--text-secondary)] [&_blockquote]:my-8 [&_blockquote]:bg-[var(--bg-elevated)] [&_blockquote]:rounded-r-lg
             [&_table]:w-full [&_table]:border-collapse [&_table]:my-8 [&_table]:rounded-lg [&_table]:overflow-hidden [&_table]:border [&_table]:border-[var(--border-color)]
             [&_:is(th,td)]:border [&_:is(th,td)]:border-[var(--border-color)] [&_:is(th,td)]:p-3 [&_:is(th,td)]:text-left
             [&_th]:bg-[var(--bg-elevated)] [&_th]:font-bold [&_th]:text-[var(--color-cyber-purple)]
