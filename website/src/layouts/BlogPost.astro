@@ -113,15 +113,25 @@ if (banner) {
 
 // Optimised URLs for both banner variants. Only the dark one is rendered; the
 // light one rides along in a data attribute for the client-side swap.
+// Covers are drawn at 1200:630 (an invisible frame in each banner drawing sets
+// the export bounds), the size Layout.astro declares in og:image:width/height.
 const bannerDarkSrc = bannerDarkImage
-  ? (await getImage({ src: bannerDarkImage, width: 1200, height: 675 })).src
+  ? (await getImage({ src: bannerDarkImage, width: 1200, height: 630 })).src
   : null;
 const bannerLightSrc = bannerLightImage
-  ? (await getImage({ src: bannerLightImage, width: 1200, height: 675 })).src
+  ? (await getImage({ src: bannerLightImage, width: 1200, height: 630 })).src
   : null;
 
-// Use banner image for social media, otherwise use favicon
-const socialImage = bannerImageUrl || `${Astro.site}favicon.ico`;
+// The social card is the dark banner scaled up to 1200 wide (PNG, which every
+// crawler takes), so it lands on the 1200x630 that og:image:width/height
+// promise. Width only: with `fit` set, Astro refuses to enlarge, and the
+// drawings export at ~1020 wide.
+const socialImage = bannerDarkImage
+  ? new URL(
+      (await getImage({ src: bannerDarkImage, width: 1200, format: "png" })).src,
+      Astro.site,
+    ).toString()
+  : bannerImageUrl || `${Astro.site}favicon.ico`;
 
 // Light-variant URLs for the in-content diagrams, keyed by source filename.
 //
@@ -406,7 +416,7 @@ const prevPost =
                         data-light-src={bannerLightSrc}
                         alt={title}
                         width={1200}
-                        height={675}
+                        height={630}
                         class="block w-full h-auto m-0! border-none! rounded-none! shadow-none!"
                         loading="eager"
                       />
