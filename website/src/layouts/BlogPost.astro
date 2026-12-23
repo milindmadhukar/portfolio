@@ -279,11 +279,15 @@ const prevPost =
           </a>
           {
             isUpcoming && (
-              <p class="mt-4 mb-0 rounded-r-lg border-l-2 border-cyber-purple bg-cyber-purple/10 px-4 py-3 text-sm leading-relaxed text-[var(--text-secondary)]">
-                <span class="font-bold text-cyber-purple">upcoming</span>
-                <span class="text-[var(--text-tertiary)]"> · </span>
-                you're seeing this early because you're special. everyone else
-                gets it on {formattedDate.toLowerCase()}.
+              <p class="mt-4 mb-0 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-r-lg border-l-4 border-cyber-purple bg-cyber-purple/15 px-5 py-3.5 text-base leading-relaxed text-[var(--text-primary)]">
+                <span class="inline-flex items-center gap-2 font-bold text-cyber-purple">
+                  <i class="nf nf-md-clock_outline" />
+                  upcoming
+                </span>
+                <span>
+                  you're seeing this early because you're special. everyone
+                  else gets it on {formattedDate.toLowerCase()}.
+                </span>
               </p>
             )
           }
